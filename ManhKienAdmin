@@ -1,0 +1,297 @@
+--[[
+    SCRIPT MENU: By ManhKienBG (VNnumberonez)
+    Tính năng: Hitbox, Speed, Jump, Fly, Noclip, ESP, GodMode
+    Phiên bản: Extreme V3 (VN Edit)
+]]
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local Credit = Instance.new("TextLabel")
+local Container = Instance.new("ScrollingFrame")
+local UIListLayout = Instance.new("UIListLayout")
+
+-- Cấu hình UI chính
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.Name = "ManhKienBG_Menu"
+ScreenGui.ResetOnSpawn = false
+
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 250, 0, 350) -- Tăng size một chút để hiện Credit
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Tên Menu
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "MANH KIEN BG MENU"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundColor3 = Color3.fromRGB(0, 120, 255) -- Màu xanh thương hiệu
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+
+-- Credit Tác giả (Bạn)
+Credit.Parent = MainFrame
+Credit.Size = UDim2.new(1, 0, 0, 20)
+Credit.Position = UDim2.new(0, 0, 0, 40)
+Credit.Text = "By ManhKienBG (VNnumberonez)"
+Credit.TextColor3 = Color3.fromRGB(0, 255, 150)
+Credit.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Credit.Font = Enum.Font.GothamItalic
+Credit.TextSize = 12
+
+Container.Parent = MainFrame
+Container.BackgroundTransparency = 1
+Container.Position = UDim2.new(0, 5, 0, 65)
+Container.Size = UDim2.new(1, -10, 1, -105)
+Container.CanvasSize = UDim2.new(0, 0, 2, 0)
+Container.ScrollBarThickness = 2
+
+UIListLayout.Parent = Container
+UIListLayout.Padding = Vector2.new(0, 5)
+
+-- Hàm tạo tính năng (Sửa đổi để hiện đại hơn)
+local function AddFeature(name, placeholder, callback)
+    local f = Instance.new("Frame", Container)
+    f.Size = UDim2.new(1, 0, 0, 35)
+    f.BackgroundTransparency = 1
+    
+    local l = Instance.new("TextLabel", f)
+    l.Size = UDim2.new(0.4, 0, 1, 0)
+    l.Text = name; l.TextColor3 = Color3.fromRGB(200, 200, 200); l.BackgroundTransparency = 1
+    l.TextXAlignment = Enum.TextXAlignment.Left
+
+    local i = Instance.new("TextBox", f)
+    i.Size = UDim2.new(0.25, 0, 0.8, 0); i.Position = UDim2.new(0.4, 0, 0.1, 0)
+    i.PlaceholderText = placeholder; i.BackgroundColor3 = Color3.fromRGB(45, 45, 45); i.TextColor3 = Color3.white; i.Text = ""
+
+    local b = Instance.new("TextButton", f)
+    b.Size = UDim2.new(0.3, 0, 0.8, 0); b.Position = UDim2.new(0.7, 0, 0.1, 0)
+    b.Text = "ON"; b.BackgroundColor3 = Color3.fromRGB(60, 60, 60); b.TextColor3 = Color3.white
+    b.MouseButton1Click:Connect(function() callback(i.Text) end)
+end
+
+-- --- DANH SÁCH TÍNH NĂNG ---
+
+AddFeature("Speed", "16", function(v) game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = tonumber(v) or 16 end)
+AddFeature("Jump", "50", function(v) game.Players.LocalPlayer.Character.Humanoid.JumpPower = tonumber(v) or 50 end)
+
+AddFeature("Hitbox", "Size", function(v)
+    local s = tonumber(v) or 2
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= game.Players.LocalPlayer and p.Character then
+            local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                hrp.Size = Vector3.new(s, s, s)
+                hrp.Transparency = 0.7
+                hrp.CanCollide = false
+            end
+        end
+    end
+end)
+
+local flying = false
+AddFeature("Fly", "Speed", function(v)
+    flying = not flying
+    local p = game.Players.LocalPlayer
+    local char = p.Character or p.CharacterAdded:Wait()
+    local mouse = p:GetMouse()
+    if flying then
+        local bv = Instance.new("BodyVelocity", char.PrimaryPart)
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        spawn(function()
+            while flying do
+                bv.Velocity = mouse.Hit.lookVector * (tonumber(v) or 50)
+                task.wait()
+            end
+            bv:Destroy()
+        end)
+    end
+end)
+
+local nocliping = false
+AddFeature("Noclip", "Active", function()
+    nocliping = not nocliping
+    game:GetService("RunService").Stepped:Connect(function()
+        if nocliping and game.Players.LocalPlayer.Character then
+            for _, part in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+    end)
+end)
+
+AddFeature("ESP", "Bật", function()
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= game.Players.LocalPlayer and p.Character then
+            local h = p.Character:FindFirstChild("ManhKienESP") or Instance.new("Highlight", p.Character)
+            h.Name = "ManhKienESP"
+            h.FillColor = Color3.new(1, 0, 0)
+        end
+    end
+end)
+
+AddFeature("God", "Bật", function()
+    local h = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.MaxHealth = 9e9; h.Health = 9e9 end
+end)
+
+-- Nút đóng Menu
+local Close = Instance.new("TextButton", MainFrame)
+Close.Size = UDim2.new(0.9, 0, 0, 30)
+Close.Position = UDim2.new(0.05, 0, 0.9, 0)
+Close.Text = "CLOSE MENU"
+Close.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+Close.TextColor3 = Color3.white
+Close.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)--[[
+    SCRIPT MENU: By ManhKienBG (VNnumberonez)
+    Tính năng: Hitbox, Speed, Jump, Fly, Noclip, ESP, GodMode
+    Phiên bản: Extreme V3 (VN Edit)
+]]
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local Credit = Instance.new("TextLabel")
+local Container = Instance.new("ScrollingFrame")
+local UIListLayout = Instance.new("UIListLayout")
+
+-- Cấu hình UI chính
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.Name = "ManhKienBG_Menu"
+ScreenGui.ResetOnSpawn = false
+
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 250, 0, 350) -- Tăng size một chút để hiện Credit
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Tên Menu
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "MANH KIEN BG MENU"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundColor3 = Color3.fromRGB(0, 120, 255) -- Màu xanh thương hiệu
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+
+-- Credit Tác giả (Bạn)
+Credit.Parent = MainFrame
+Credit.Size = UDim2.new(1, 0, 0, 20)
+Credit.Position = UDim2.new(0, 0, 0, 40)
+Credit.Text = "By ManhKienBG (VNnumberonez)"
+Credit.TextColor3 = Color3.fromRGB(0, 255, 150)
+Credit.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Credit.Font = Enum.Font.GothamItalic
+Credit.TextSize = 12
+
+Container.Parent = MainFrame
+Container.BackgroundTransparency = 1
+Container.Position = UDim2.new(0, 5, 0, 65)
+Container.Size = UDim2.new(1, -10, 1, -105)
+Container.CanvasSize = UDim2.new(0, 0, 2, 0)
+Container.ScrollBarThickness = 2
+
+UIListLayout.Parent = Container
+UIListLayout.Padding = Vector2.new(0, 5)
+
+-- Hàm tạo tính năng (Sửa đổi để hiện đại hơn)
+local function AddFeature(name, placeholder, callback)
+    local f = Instance.new("Frame", Container)
+    f.Size = UDim2.new(1, 0, 0, 35)
+    f.BackgroundTransparency = 1
+    
+    local l = Instance.new("TextLabel", f)
+    l.Size = UDim2.new(0.4, 0, 1, 0)
+    l.Text = name; l.TextColor3 = Color3.fromRGB(200, 200, 200); l.BackgroundTransparency = 1
+    l.TextXAlignment = Enum.TextXAlignment.Left
+
+    local i = Instance.new("TextBox", f)
+    i.Size = UDim2.new(0.25, 0, 0.8, 0); i.Position = UDim2.new(0.4, 0, 0.1, 0)
+    i.PlaceholderText = placeholder; i.BackgroundColor3 = Color3.fromRGB(45, 45, 45); i.TextColor3 = Color3.white; i.Text = ""
+
+    local b = Instance.new("TextButton", f)
+    b.Size = UDim2.new(0.3, 0, 0.8, 0); b.Position = UDim2.new(0.7, 0, 0.1, 0)
+    b.Text = "ON"; b.BackgroundColor3 = Color3.fromRGB(60, 60, 60); b.TextColor3 = Color3.white
+    b.MouseButton1Click:Connect(function() callback(i.Text) end)
+end
+
+-- --- DANH SÁCH TÍNH NĂNG ---
+
+AddFeature("Speed", "16", function(v) game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = tonumber(v) or 16 end)
+AddFeature("Jump", "50", function(v) game.Players.LocalPlayer.Character.Humanoid.JumpPower = tonumber(v) or 50 end)
+
+AddFeature("Hitbox", "Size", function(v)
+    local s = tonumber(v) or 2
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= game.Players.LocalPlayer and p.Character then
+            local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                hrp.Size = Vector3.new(s, s, s)
+                hrp.Transparency = 0.7
+                hrp.CanCollide = false
+            end
+        end
+    end
+end)
+
+local flying = false
+AddFeature("Fly", "Speed", function(v)
+    flying = not flying
+    local p = game.Players.LocalPlayer
+    local char = p.Character or p.CharacterAdded:Wait()
+    local mouse = p:GetMouse()
+    if flying then
+        local bv = Instance.new("BodyVelocity", char.PrimaryPart)
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        spawn(function()
+            while flying do
+                bv.Velocity = mouse.Hit.lookVector * (tonumber(v) or 50)
+                task.wait()
+            end
+            bv:Destroy()
+        end)
+    end
+end)
+
+local nocliping = false
+AddFeature("Noclip", "Active", function()
+    nocliping = not nocliping
+    game:GetService("RunService").Stepped:Connect(function()
+        if nocliping and game.Players.LocalPlayer.Character then
+            for _, part in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+    end)
+end)
+
+AddFeature("ESP", "Bật", function()
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= game.Players.LocalPlayer and p.Character then
+            local h = p.Character:FindFirstChild("ManhKienESP") or Instance.new("Highlight", p.Character)
+            h.Name = "ManhKienESP"
+            h.FillColor = Color3.new(1, 0, 0)
+        end
+    end
+end)
+
+AddFeature("God", "Bật", function()
+    local h = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.MaxHealth = 9e9; h.Health = 9e9 end
+end)
+
+-- Nút đóng Menu
+local Close = Instance.new("TextButton", MainFrame)
+Close.Size = UDim2.new(0.9, 0, 0, 30)
+Close.Position = UDim2.new(0.05, 0, 0.9, 0)
+Close.Text = "CLOSE MENU"
+Close.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+Close.TextColor3 = Color3.white
+Close.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)  
